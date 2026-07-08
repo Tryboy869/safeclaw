@@ -18,12 +18,47 @@ import type { LLMProvider, ChatRequest, ProviderId } from './providers/types.js'
 import { AnthropicProvider } from './providers/anthropic.js';
 import { GeminiProvider } from './providers/gemini.js';
 import { WebLLMProvider } from './providers/webllm.js';
+import { GroqProvider } from './providers/groq.js';
+import { OpenRouterProvider } from './providers/openrouter.js';
+import { GrokProvider } from './providers/grok.js';
+import { GLMProvider } from './providers/glm.js';
+import { KimiProvider } from './providers/kimi.js';
+import { PuterProvider } from './providers/puter.js';
 
 // ---------------------------------------------------------------------------
 // Provider cache — reuse instances across invocations
 // ---------------------------------------------------------------------------
 
 const providerCache = new Map<string, LLMProvider>();
+
+/**
+ * Puter.js needs `window`/DOM (it injects a sign-in iframe/popup) so it
+ * can't run inside this worker. `puterBridge` posts a `puter-chat-request`
+ * to the main thread and resolves once the matching `puter-chat-response`
+ * arrives — see orchestrator.ts (which owns puter-client.ts) and the
+ * `puter-chat-response` case in `self.onmessage` below.
+ */
+const pendingPuterRequests = new Map<
+  string,
+  { resolve: (v: NonNullable<import('./types.js').PuterChatResponsePayload['result']>) => void; reject: (e: Error) => void }
+>();
+
+function puterBridge(req: {
+  model: string;
+  maxTokens: number;
+  system: string;
+  messages: ConversationMessage[];
+  tools?: ChatRequest['tools'];
+}): Promise<NonNullable<import('./types.js').PuterChatResponsePayload['result']>> {
+  const requestId = ulid();
+  return new Promise((resolve, reject) => {
+    pendingPuterRequests.set(requestId, { resolve, reject });
+    post({
+      type: 'puter-chat-request',
+      payload: { requestId, model: req.model, maxTokens: req.maxTokens, system: req.system, messages: req.messages, tools: req.tools },
+    });
+  });
+}
 
 function getOrCreateProvider(config: WorkerProviderConfig): LLMProvider {
   const id = config.providerId as ProviderId;
@@ -39,6 +74,24 @@ function getOrCreateProvider(config: WorkerProviderConfig): LLMProvider {
       break;
     case 'gemini':
       provider = new GeminiProvider(config.apiKeys.gemini || '');
+      break;
+    case 'groq':
+      provider = new GroqProvider(config.apiKeys.groq || '');
+      break;
+    case 'openrouter':
+      provider = new OpenRouterProvider(config.apiKeys.openrouter || '');
+      break;
+    case 'grok':
+      provider = new GrokProvider(config.apiKeys.grok || '');
+      break;
+    case 'glm':
+      provider = new GLMProvider(config.apiKeys.glm || '');
+      break;
+    case 'kimi':
+      provider = new KimiProvider(config.apiKeys.kimi || '');
+      break;
+    case 'puter':
+      provider = new PuterProvider(puterBridge, config.model);
       break;
     case 'webllm':
       provider = new WebLLMProvider((progress) => {
@@ -82,6 +135,17 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
     case 'cancel':
       handleCancel(payload as { groupId: string });
       break;
+    case 'puter-chat-response': {
+      const p = payload as import('./types.js').PuterChatResponsePayload;
+      const pending = pendingPuterRequests.get(p.requestId);
+      if (pending) {
+        pendingPuterRequests.delete(p.requestId);
+        if (p.error) pending.reject(new Error(p.error));
+        else if (p.result) pending.resolve(p.result);
+        else pending.reject(new Error('Puter bridge returned neither a result nor an error'));
+      }
+      break;
+    }
   }
 };
 

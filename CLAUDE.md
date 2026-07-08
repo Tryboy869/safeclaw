@@ -25,10 +25,23 @@ src/
     router.ts            # Quality-first provider routing
     anthropic.ts         # Anthropic Claude API
     gemini.ts            # Google Gemini API
+    openai-compatible.ts # Shared base class for the 5 OpenAI-compatible providers below
+    groq.ts               #   Groq
+    openrouter.ts         #   OpenRouter (hundreds of models, fetched live)
+    grok.ts               #   xAI Grok
+    glm.ts                #   Z.AI GLM (direct API — see puter.ts for the keyless path)
+    kimi.ts               #   Moonshot Kimi
+    puter.ts             # Puter.js — in-worker bridge (delegates to main thread, see puter-client.ts)
     webllm.ts            # WebLLM (local Qwen3 via WebGPU)
     chrome-ai.ts         # Chrome built-in AI (Gemini Nano)
+  puter-client.ts        # Puter.js main-thread client (script loading, chat, model discovery)
+  debug/
+    eruda-console.ts     # Hidden Eruda debug console + Copy Logs (tap version number 5x)
   channels/              # Message channels (browser-chat, telegram)
   components/            # React UI components
+    settings/
+      providers-meta.ts     # Single source of truth: every provider's Settings UI metadata
+      ProviderKeyField.tsx  # Generic API-key card (mask/save/test/fetch models) for any provider
   stores/                # Zustand state stores
   version-check.ts       # Semver bump detection & release doc enforcement
 tests/
@@ -217,6 +230,21 @@ test('can change theme', async ({ page }) => {
 - ES modules (`import`/`export`), not CommonJS.
 - Functional style preferred; classes used for provider implementations.
 - Use existing patterns from the codebase — read neighboring files before writing new code.
+- **Icons: [Lucide](https://lucide.dev/) only, never emoji.** SafeClaw already imports `lucide-react` everywhere; new UI (provider entries, buttons, badges, etc.) should use a Lucide icon component, not an emoji character, even in prose-adjacent places like headings. Markdown files (README, this file, CONTRIBUTING) can't render React icons at all, so keep those plain-text/link-based instead of reaching for an emoji as a stand-in.
+
+## Adding a New Cloud LLM Provider
+
+Since 2.1.0, most cloud providers are OpenAI-compatible (`/chat/completions` + `/models`). Adding one is usually:
+
+1. Add the id to `ProviderId` in `src/providers/types.ts`.
+2. Add its base URL to `src/config.ts`, and an entry in `PROVIDER_API_KEY_CONFIG` if it needs an API key.
+3. Create `src/providers/<name>.ts` — a ~15-line subclass of `OpenAICompatibleProvider` (see `groq.ts` for the shortest example). Only write a bespoke provider from scratch if the API genuinely isn't OpenAI-shaped (Anthropic and Gemini predate this pattern and aren't worth migrating just for consistency).
+4. Register it in `src/agent-worker.ts`'s factory switch and `src/providers/router.ts`'s `ProviderRegistry` constructor + `cloudFallbackOrder`.
+5. Add it to `PROVIDERS` in `src/components/settings/providers-meta.ts` (icon, models, key placeholder) — the Settings UI is entirely data-driven from this array, so this is usually the only UI change needed.
+6. Tests: mirror `tests/providers/groq.test.ts` plus a couple of entries in `tests/providers/router-2.1-providers.test.ts`.
+7. Update the four doc files per "Release Documentation" below if this is a minor/major bump.
+
+If the API can't be safely called with a raw key directly from a browser (see the honesty notes in `providers-meta.ts` for Kimi/Grok), consider whether it belongs behind [Puter.js](https://developer.puter.com/) instead (or in addition) — see `puter.ts` / `puter-client.ts` for why that one runs on the main thread rather than in the Agent Worker.
 
 ## Dual Release Channels
 

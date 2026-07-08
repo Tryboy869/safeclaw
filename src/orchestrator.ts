@@ -14,6 +14,7 @@ import type {
   InboundMessage,
   StoredMessage,
   WorkerOutbound,
+  WorkerInbound,
   OrchestratorState,
   Task,
   ConversationMessage,
@@ -28,6 +29,7 @@ import {
   DEFAULT_MAX_TOKENS,
   DEFAULT_MODEL,
   DEFAULT_PROVIDER,
+  PROVIDER_API_KEY_CONFIG,
   buildTriggerPattern,
 } from './config.js';
 import {
@@ -48,6 +50,7 @@ import { TelegramChannel } from './channels/telegram.js';
 import { Router } from './router.js';
 import { TaskScheduler } from './task-scheduler.js';
 import { ulid } from './ulid.js';
+import { puterChat } from './puter-client.js';
 import type { ProviderId, LocalPreference } from './providers/types.js';
 
 // ---------------------------------------------------------------------------
@@ -132,24 +135,17 @@ export class Orchestrator {
     this.assistantName = (await getConfig(CONFIG_KEYS.ASSISTANT_NAME)) || ASSISTANT_NAME;
     this.triggerPattern = buildTriggerPattern(this.assistantName);
 
-    // Load API keys
-    const storedAnthropicKey = await getConfig(CONFIG_KEYS.ANTHROPIC_API_KEY);
-    if (storedAnthropicKey) {
+    // Load API keys for every key-based provider (anthropic, gemini, groq,
+    // openrouter, grok, glm, kimi — see PROVIDER_API_KEY_CONFIG). webllm,
+    // chrome-ai and puter need no key and are skipped.
+    for (const [providerId, configKey] of Object.entries(PROVIDER_API_KEY_CONFIG)) {
+      const stored = await getConfig(configKey);
+      if (!stored) continue;
       try {
-        this.apiKeys.anthropic = await decryptValue(storedAnthropicKey);
+        this.apiKeys[providerId as ProviderId] = await decryptValue(stored);
       } catch {
-        this.apiKeys.anthropic = '';
-        await setConfig(CONFIG_KEYS.ANTHROPIC_API_KEY, '');
-      }
-    }
-
-    const storedGeminiKey = await getConfig(CONFIG_KEYS.GEMINI_API_KEY);
-    if (storedGeminiKey) {
-      try {
-        this.apiKeys.gemini = await decryptValue(storedGeminiKey);
-      } catch {
-        this.apiKeys.gemini = '';
-        await setConfig(CONFIG_KEYS.GEMINI_API_KEY, '');
+        this.apiKeys[providerId as ProviderId] = '';
+        await setConfig(configKey, '');
       }
     }
 
@@ -216,10 +212,13 @@ export class Orchestrator {
    * or local mode is enabled (local preference "always" or a local provider selected).
    */
   isConfigured(): boolean {
-    const hasCloudKey = !!(this.apiKeys.anthropic || this.apiKeys.gemini);
+    const hasCloudKey = Object.keys(PROVIDER_API_KEY_CONFIG).some(
+      (id) => !!this.apiKeys[id as ProviderId],
+    );
     const isLocalProvider = this.providerId === 'webllm' || this.providerId === 'chrome-ai';
+    const isKeyless = this.providerId === 'puter';
     const localAlways = this.localPreference === 'always';
-    return hasCloudKey || isLocalProvider || localAlways;
+    return hasCloudKey || isLocalProvider || isKeyless || localAlways;
   }
 
   /**
@@ -227,9 +226,8 @@ export class Orchestrator {
    */
   async setApiKey(provider: ProviderId, key: string): Promise<void> {
     this.apiKeys[provider] = key;
-    const configKey = provider === 'anthropic'
-      ? CONFIG_KEYS.ANTHROPIC_API_KEY
-      : CONFIG_KEYS.GEMINI_API_KEY;
+    const configKey = PROVIDER_API_KEY_CONFIG[provider];
+    if (!configKey) return; // provider needs no key (webllm, chrome-ai, puter)
     const encrypted = await encryptValue(key);
     await setConfig(configKey, encrypted);
   }
@@ -417,14 +415,15 @@ export class Orchestrator {
 
   /** Build the provider config to pass to the worker */
   private buildProviderConfig(): WorkerProviderConfig {
+    const apiKeys: Record<string, string> = {};
+    for (const providerId of Object.keys(PROVIDER_API_KEY_CONFIG)) {
+      apiKeys[providerId] = this.apiKeys[providerId as ProviderId] || '';
+    }
     return {
       providerId: this.providerId,
       model: this.model,
       maxTokens: this.maxTokens,
-      apiKeys: {
-        anthropic: this.apiKeys.anthropic || '',
-        gemini: this.apiKeys.gemini || '',
-      },
+      apiKeys,
       localPreference: this.localPreference,
     };
   }
@@ -593,6 +592,26 @@ export class Orchestrator {
 
       case 'streaming-chunk': {
         this.events.emit('streaming-chunk', msg.payload);
+        break;
+      }
+
+      case 'puter-chat-request': {
+        // Puter.js can only run here, on the main thread (see puter-client.ts) —
+        // the worker's PuterProvider bridges every chat() call through this
+        // request/response round-trip.
+        const { requestId } = msg.payload;
+        try {
+          const result = await puterChat(msg.payload);
+          this.agentWorker.postMessage({
+            type: 'puter-chat-response',
+            payload: { requestId, result },
+          } satisfies WorkerInbound);
+        } catch (err) {
+          this.agentWorker.postMessage({
+            type: 'puter-chat-response',
+            payload: { requestId, error: err instanceof Error ? err.message : String(err) },
+          } satisfies WorkerInbound);
+        }
         break;
       }
     }

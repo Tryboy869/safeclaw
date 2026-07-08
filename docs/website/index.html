@@ -210,8 +210,12 @@
       box-shadow: 0 8px 30px rgba(0,0,0,0.3);
     }
     .provider-card .icon {
-      font-size: 2rem;
       margin-bottom: 0.75rem;
+    }
+    .provider-card .icon svg {
+      width: 2rem;
+      height: 2rem;
+      stroke-width: 1.75;
     }
     .provider-card h3 {
       font-size: 1.15rem;
@@ -251,8 +255,13 @@
       padding: 1.5rem;
     }
     .feature-card .icon {
-      font-size: 1.5rem;
       margin-bottom: 0.75rem;
+    }
+    .feature-card .icon svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      stroke-width: 1.75;
+      color: var(--accent);
     }
     .feature-card h3 {
       font-size: 1.05rem;
@@ -476,7 +485,7 @@
 
   <!-- Hero -->
   <section class="hero">
-    <div class="hero-badge">🔒 100% Browser-Native — No Server Required 📵 · <span id="hero-version">v2.0.0</span></div>
+    <div class="hero-badge">100% Browser-Native — No Server Required · <span id="hero-version">v2.0.0</span></div>
     <h1>
       <span class="gradient">Browser-Native</span><br />
       Personal AI Assistant
@@ -503,25 +512,61 @@
     </div>
     <div class="providers-grid">
       <div class="provider-card">
-        <div class="icon">🟠</div>
+        <div class="icon" style="color: var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></div>
         <h3>Anthropic Claude</h3>
         <p>Claude Opus 4.6, Sonnet 4.6, and Haiku 4.5 — industry-leading reasoning with extended thinking and tool use.</p>
         <span class="tag tag-cloud">Cloud</span>
       </div>
       <div class="provider-card">
-        <div class="icon">🔵</div>
+        <div class="icon" style="color: var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg></div>
         <h3>Google Gemini</h3>
         <p>Gemini 2.5 Pro and 2.0 Flash via the Gemini API — fast, capable, with native function calling.</p>
         <span class="tag tag-cloud">Cloud</span>
       </div>
       <div class="provider-card">
-        <div class="icon">🔹</div>
+        <div class="icon" style="color: var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div>
+        <h3>Groq</h3>
+        <p>Llama 3.3/4 and GPT-OSS served on Groq's fast inference — an OpenAI-compatible API, added in 2.1.0.</p>
+        <span class="tag tag-cloud">Cloud</span>
+      </div>
+      <div class="provider-card">
+        <div class="icon" style="color: var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></div>
+        <h3>OpenRouter</h3>
+        <p>Hundreds of models behind one API — SafeClaw fetches the live catalog with your key instead of a fixed list.</p>
+        <span class="tag tag-cloud">Cloud</span>
+      </div>
+      <div class="provider-card">
+        <div class="icon" style="color: var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
+        <h3>xAI Grok</h3>
+        <p>Grok 4.3 — xAI's flagship model, via its OpenAI-compatible API. Direct-browser CORS support is unconfirmed; watch Settings for a clear error if it's blocked.</p>
+        <span class="tag tag-cloud">Cloud</span>
+      </div>
+      <div class="provider-card">
+        <div class="icon" style="color: var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></div>
+        <h3>Z.AI GLM</h3>
+        <p>GLM-5.1 and GLM-5.2 via Z.AI's international endpoint — an OpenAI-compatible API, added in 2.1.0.</p>
+        <span class="tag tag-cloud">Cloud</span>
+      </div>
+      <div class="provider-card">
+        <div class="icon" style="color: var(--text-secondary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
+        <h3>Moonshot Kimi</h3>
+        <p>Kimi K2.5/K2.6/K2.7-Code and the Moonshot v1 family, via Moonshot's official API — no Youdao gateway involved.</p>
+        <span class="tag tag-cloud">Cloud</span>
+      </div>
+      <div class="provider-card">
+        <div class="icon" style="color: var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></div>
+        <h3>Puter.js</h3>
+        <p>Free, keyless access to Kimi, Grok, and GLM-family models via a Puter account — a different trust model from the rest of SafeClaw, always opt-in.</p>
+        <span class="tag tag-cloud">Cloud — keyless</span>
+      </div>
+      <div class="provider-card">
+        <div class="icon" style="color: var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg></div>
         <h3>WebLLM (Local)</h3>
         <p>Run Qwen3 models locally via WebGPU. No data leaves your device. Works fully offline.</p>
         <span class="tag tag-local">Local — WebGPU</span>
       </div>
       <div class="provider-card">
-        <div class="icon">🔷</div>
+        <div class="icon" style="color: var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="21.17" x2="12" y1="8" y2="8"/><line x1="3.95" x2="8.54" y1="6.06" y2="14"/><line x1="10.88" x2="15.46" y1="21.94" y2="14"/></svg></div>
         <h3>Chrome Gemini Nano</h3>
         <p>Chrome's built-in AI model. Zero download, instant availability for summarization tasks.</p>
         <span class="tag tag-local">Local — Built-in</span>
@@ -537,52 +582,52 @@
     </div>
     <div class="features-grid">
       <div class="feature-card">
-        <div class="icon">🔒</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
         <h3>Privacy First</h3>
         <p>No backend, no telemetry, no tracking. API keys are encrypted with AES-256-GCM using non-extractable Web Crypto keys stored in IndexedDB.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">📱</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></div>
         <h3>PWA — Install Anywhere</h3>
         <p>Install as a Progressive Web App on any device. Works on desktop, tablet, and mobile. Feels native.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">🧠</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
         <h3>Agentic Tool Use</h3>
         <p>The AI can read/write files, run code, fetch URLs, manage tasks, and update its own memory — autonomously chaining tools to complete complex requests.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">✈️</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg></div>
         <h3>Offline Capable</h3>
         <p>With WebLLM local models, SafeClaw works without an internet connection. Quality-first routing automatically falls back to local when offline.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">🔄</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></div>
         <h3>Smart Routing</h3>
         <p>Quality-first provider selection: cloud by default for best results, automatic fallback to local models when offline or rate-limited.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">💾</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></div>
         <h3>Persistent Memory</h3>
         <p>Conversations, files, and tasks persist in IndexedDB and OPFS. Your assistant remembers context across sessions.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">📨</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></div>
         <h3>Telegram Integration</h3>
         <p>Connect a Telegram bot to chat with your assistant from any device. Pure HTTPS — no WebSockets or special protocols required.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">⏰</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg></div>
         <h3>Task Scheduling</h3>
         <p>Schedule recurring tasks with cron expressions. Your assistant runs them automatically in the background while your tab is open.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">📂</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg></div>
         <h3>File Workspace</h3>
         <p>Built-in file manager backed by Origin Private File System (OPFS). Read, write, and browse files in per-group workspaces.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">💡</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></div>
         <h3>Use Case Recommendations</h3>
         <p>Personalized AI use-case suggestions based on your profile. Discover 37 curated workflows across automation, research, development, and more.</p>
       </div>
@@ -597,47 +642,47 @@
     </div>
     <div class="features-grid">
       <div class="feature-card">
-        <div class="icon">📰</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6h4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6h4"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M8 12h8"/><path d="M8 16h8"/></svg></div>
         <h3>Daily News Digest</h3>
         <p>Aggregate and summarize tech news from multiple sources into a curated daily briefing delivered on your schedule.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">📧</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22,7 13.03,12.7 2,7"/><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/></svg></div>
         <h3>Inbox De-clutter</h3>
         <p>Summarize newsletters and send a condensed digest via email. Cut through the noise automatically.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">👤</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
         <h3>Personal CRM</h3>
         <p>Automatically discover and track contacts from email and calendar. Never lose touch with important connections.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">📝</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></div>
         <h3>Meeting Notes & Action Items</h3>
         <p>Convert meeting transcripts into structured summaries with automatic task creation and follow-ups.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">🎬</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
         <h3>Content Pipeline</h3>
         <p>Automate idea scouting, research, and content tracking for video or blog production workflows.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">🔬</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div>
         <h3>Personal Knowledge Base</h3>
         <p>Build a searchable RAG-powered knowledge base from URLs, tweets, and articles you collect.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">💡</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></div>
         <h3>Pre-Build Idea Validator</h3>
         <p>Scan GitHub, HN, npm, PyPI, and Product Hunt before building — know if your idea already exists.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">🏥</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 8H9l.5-1 2 4 .5-1h5.28"/></svg></div>
         <h3>Health & Symptom Tracker</h3>
         <p>Track food intake and symptoms to identify triggers, with scheduled reminders and trend analysis.</p>
       </div>
       <div class="feature-card">
-        <div class="icon">🏋️</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg></div>
         <h3>Habit Tracker & Coach</h3>
         <p>Daily check-ins tracking habits with adaptive tone, accountability, and streak monitoring.</p>
       </div>
@@ -682,7 +727,7 @@
       <div class="arch-arrow">↕</div>
       <div class="layer arch-l4">Web Worker — Agentic Tool-Use Loop</div>
       <div class="arch-arrow">↕</div>
-      <div class="layer arch-l5">Provider Layer — Anthropic · Gemini · WebLLM · Chrome AI</div>
+      <div class="layer arch-l5">Provider Layer — Anthropic · Gemini · Groq · OpenRouter · xAI · Z.AI · Kimi · Puter · WebLLM · Chrome AI</div>
     </div>
   </section>
 
@@ -767,11 +812,15 @@
           </tr>
           <tr>
             <td>Cloud API returns 429 (rate limit)</td>
-            <td>Alternate cloud → local fallback</td>
+            <td>Alternate configured cloud provider → local fallback</td>
           </tr>
           <tr>
             <td>Default (online, no issues)</td>
-            <td>Configured cloud provider (Anthropic or Gemini)</td>
+            <td>First configured provider in order: Anthropic → Gemini → Groq → OpenRouter → xAI → Z.AI → Kimi</td>
+          </tr>
+          <tr>
+            <td>Puter.js selected</td>
+            <td>Only ever used when explicitly chosen — never an automatic fallback</td>
           </tr>
         </tbody>
       </table>
@@ -795,7 +844,7 @@
   <!-- Footer -->
   <footer>
     <p><strong>SafeClaw</strong> — Browser-native personal AI assistant with multi-provider LLM support.</p>
-    <p id="footer-version" style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">Latest stable release: v2.0.0 · March 2026</p>
+    <p id="footer-version" style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">Latest stable release: v2.1.0 · July 2026</p>
     <p id="footer-dev-version" style="margin-top: 0.25rem; font-size: 0.8rem; color: var(--text-secondary); opacity: 0.7;"></p>
     <p class="attribution">
       This project stands on the shoulders of giants:
@@ -823,7 +872,9 @@
       <a href="https://github.com/nicedoc/happy-dom">happy-dom</a>,
       <a href="https://github.com/nicedoc/fake-indexeddb">fake-indexeddb</a>,
       <a href="https://mozilla.github.io/pdf.js/">PDF.js</a> (pdfjs-dist),
-      and <a href="https://github.com/mwilliamson/mammoth.js">Mammoth</a>.
+      <a href="https://github.com/mwilliamson/mammoth.js">Mammoth</a>,
+      <a href="https://github.com/liriliri/eruda">Eruda</a> for the hidden mobile debug console,
+      and <a href="https://developer.puter.com/">Puter.js</a> for keyless access to additional models.
       Licensed under MIT.
     </p>
   </footer>

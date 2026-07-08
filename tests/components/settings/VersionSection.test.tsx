@@ -2,7 +2,7 @@
 // VersionSection component tests
 // ---------------------------------------------------------------------------
 
-import { render, screen, act, waitFor } from '@testing-library/react';
+import { render, screen, act, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { VersionStatus } from '../../../src/version-checker';
 
@@ -19,6 +19,13 @@ vi.mock('../../../src/config', async () => {
   return { ...actual, APP_VERSION: '2.0.0' };
 });
 
+const mockIsDebugConsoleEnabled = vi.fn().mockResolvedValue(false);
+const mockSetDebugConsoleEnabled = vi.fn().mockResolvedValue(undefined);
+vi.mock('../../../src/debug/eruda-console', () => ({
+  isDebugConsoleEnabled: () => mockIsDebugConsoleEnabled(),
+  setDebugConsoleEnabled: (enabled: boolean) => mockSetDebugConsoleEnabled(enabled),
+}));
+
 let VersionSection: typeof import('../../../src/components/settings/VersionSection').VersionSection;
 
 beforeAll(async () => {
@@ -29,6 +36,8 @@ beforeAll(async () => {
 describe('VersionSection', () => {
   beforeEach(() => {
     mockCheckLatestVersion.mockReset();
+    mockIsDebugConsoleEnabled.mockReset().mockResolvedValue(false);
+    mockSetDebugConsoleEnabled.mockReset().mockResolvedValue(undefined);
   });
 
   it('renders Version heading', async () => {
@@ -179,6 +188,64 @@ describe('VersionSection', () => {
     await waitFor(() => {
       // Should show a formatted date
       expect(screen.getByText(/Mar/)).toBeInTheDocument();
+    });
+  });
+
+  describe('hidden debug console gesture', () => {
+    beforeEach(() => {
+      mockCheckLatestVersion.mockResolvedValue({
+        current: '2.0.0', latest: '2.0.0', latestDate: null, isUpToDate: true, error: null,
+      });
+    });
+
+    it('does not show the debug badge by default', async () => {
+      await act(async () => { render(<VersionSection />); });
+      expect(screen.queryByText(/debug console on/i)).not.toBeInTheDocument();
+    });
+
+    it('does nothing after fewer than 5 taps', async () => {
+      await act(async () => { render(<VersionSection />); });
+      const versionEl = screen.getByTitle(/tap 5x/i);
+      for (let i = 0; i < 4; i++) fireEvent.click(versionEl);
+      expect(mockSetDebugConsoleEnabled).not.toHaveBeenCalled();
+    });
+
+    it('enables the debug console after 5 quick taps and shows the badge + toast', async () => {
+      await act(async () => { render(<VersionSection />); });
+      const versionEl = screen.getByTitle(/tap 5x/i);
+      await act(async () => {
+        for (let i = 0; i < 5; i++) fireEvent.click(versionEl);
+      });
+
+      expect(mockSetDebugConsoleEnabled).toHaveBeenCalledWith(true);
+      expect(screen.getByText(/debug console on/i)).toBeInTheDocument();
+      expect(screen.getByText(/copy logs/i)).toBeInTheDocument();
+    });
+
+    it('tapping 5x again toggles it back off', async () => {
+      await act(async () => { render(<VersionSection />); });
+      const versionEl = screen.getByTitle(/tap 5x/i);
+      await act(async () => { for (let i = 0; i < 5; i++) fireEvent.click(versionEl); });
+      await act(async () => { for (let i = 0; i < 5; i++) fireEvent.click(versionEl); });
+
+      expect(mockSetDebugConsoleEnabled).toHaveBeenLastCalledWith(false);
+      expect(screen.getByText(/debug console disabled/i)).toBeInTheDocument();
+    });
+
+    it('shows the badge on mount if the debug console was already enabled in a previous session', async () => {
+      mockIsDebugConsoleEnabled.mockResolvedValue(true);
+      await act(async () => { render(<VersionSection />); });
+      await waitFor(() => expect(screen.getByText(/debug console on/i)).toBeInTheDocument());
+    });
+
+    it('reverts the badge if persisting the flag fails', async () => {
+      mockSetDebugConsoleEnabled.mockRejectedValue(new Error('storage unavailable'));
+      await act(async () => { render(<VersionSection />); });
+      const versionEl = screen.getByTitle(/tap 5x/i);
+      await act(async () => {
+        for (let i = 0; i < 5; i++) fireEvent.click(versionEl);
+      });
+      await waitFor(() => expect(screen.queryByText(/debug console on/i)).not.toBeInTheDocument());
     });
   });
 });

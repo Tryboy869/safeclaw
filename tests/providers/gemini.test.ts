@@ -469,4 +469,59 @@ describe('GeminiProvider', () => {
       expect(body.tools).toBeUndefined();
     });
   });
+
+  describe('fetchAvailableModels', () => {
+    it('returns [] without calling fetch when there is no API key', async () => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      expect(await new GeminiProvider('').fetchAvailableModels()).toEqual([]);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('calls GET /models?key=... and parses the result, stripping the "models/" prefix', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(mockFetchResponse({
+        models: [{ name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', inputTokenLimit: 1_048_576, supportedGenerationMethods: ['generateContent'] }],
+      }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const models = await provider.fetchAvailableModels();
+
+      expect(fetchMock.mock.calls[0][0]).toContain('key=test-gemini-key');
+      expect(models).toEqual([
+        { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', providerId: 'gemini', contextWindow: 1_048_576 },
+      ]);
+    });
+
+    it('filters out models that do not support generateContent', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(mockFetchResponse({
+        models: [
+          { name: 'models/embedding-001', supportedGenerationMethods: ['embedContent'] },
+          { name: 'models/gemini-2.5-pro', supportedGenerationMethods: ['generateContent'] },
+        ],
+      }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const models = await provider.fetchAvailableModels();
+      expect(models).toHaveLength(1);
+      expect(models[0].id).toBe('gemini-2.5-pro');
+    });
+
+    it('falls back to the static context limit when inputTokenLimit is missing', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockFetchResponse({
+        models: [{ name: 'models/gemini-2.5-flash' }],
+      })));
+      const models = await provider.fetchAvailableModels();
+      expect(models[0].contextWindow).toBe(provider.getContextLimit('gemini-2.5-flash'));
+    });
+
+    it('returns [] on a non-ok response', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockFetchResponse('nope', 403)));
+      expect(await provider.fetchAvailableModels()).toEqual([]);
+    });
+
+    it('returns [] when fetch rejects', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network error')));
+      expect(await provider.fetchAvailableModels()).toEqual([]);
+    });
+  });
 });

@@ -5,7 +5,17 @@
 import type { ConversationMessage, ToolDefinition } from '../types.js';
 
 /** Supported provider identifiers */
-export type ProviderId = 'anthropic' | 'gemini' | 'webllm' | 'chrome-ai';
+export type ProviderId =
+  | 'anthropic'
+  | 'gemini'
+  | 'webllm'
+  | 'chrome-ai'
+  | 'groq'
+  | 'openrouter'
+  | 'grok'
+  | 'glm'
+  | 'kimi'
+  | 'puter';
 
 /** A chat request in provider-agnostic format */
 export interface ChatRequest {
@@ -58,6 +68,16 @@ export interface LLMProvider {
 
   /** Get the context window limit (in tokens) for a given model */
   getContextLimit(model: string): number;
+
+  /**
+   * Optionally fetch the live list of models available to this provider
+   * (e.g. via the provider's own `/models` endpoint) using the configured
+   * API key. Providers that don't support this simply omit the method —
+   * callers must feature-detect with `provider.fetchAvailableModels?.()`.
+   * Should never throw; return `[]` on failure so the UI can fall back to
+   * the provider's static model list.
+   */
+  fetchAvailableModels?(): Promise<ModelInfo[]>;
 }
 
 /** Model descriptor for UI display */

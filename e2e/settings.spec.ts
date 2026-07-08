@@ -51,8 +51,10 @@ test.describe('Settings page', () => {
     const providerSelect = page.locator('select').filter({ hasText: 'Anthropic Claude' }).first();
     await expect(providerSelect).toBeVisible();
 
+    // 10 providers as of 2.1.0: Anthropic, Gemini, Groq, OpenRouter, xAI Grok,
+    // Z.AI GLM, Moonshot Kimi, Puter, WebLLM, Chrome AI.
     const options = providerSelect.locator('option');
-    await expect(options).toHaveCount(4);
+    await expect(options).toHaveCount(10);
   });
 
   test('Anthropic API key input accepts text', async ({ page }) => {
@@ -77,7 +79,7 @@ test.describe('Settings page', () => {
 
   test('save button is disabled when API key is empty', async ({ page }) => {
     // Find the save button in the Anthropic key section
-    const anthropicSection = page.locator('fieldset').filter({ hasText: 'Anthropic API Key' });
+    const anthropicSection = page.locator('fieldset').filter({ hasText: 'Anthropic Claude API Key' });
     const saveBtn = anthropicSection.locator('button', { hasText: 'Save' });
     await expect(saveBtn).toBeDisabled();
   });

@@ -76,6 +76,7 @@ Unit tests live in the `tests/` directory and mirror the `src/` structure. E2E t
 # Unit tests
 src/crypto.ts                    → tests/crypto.test.ts
 src/providers/router.ts          → tests/providers/router.test.ts
+src/providers/groq.ts            → tests/providers/groq.test.ts
 src/components/chat/ChatPage.tsx → tests/components/chat/ChatPage.test.tsx
 
 # E2E tests
@@ -84,6 +85,8 @@ e2e/chat.spec.ts                 — Chat page interactions
 e2e/settings.spec.ts             — Settings page interactions
 e2e/pages.spec.ts                — Other pages rendering
 ```
+
+> **Testing tip learned while adding the 2.1.0 providers:** this project's test environment is `happy-dom`, which actively blocks real `<script>` network loads (it throws its own `DOMException: JavaScript file loading is disabled` and dispatches a genuine `error` event) rather than silently no-op'ing. If you're testing code that injects a script tag (as `puter-client.ts` does) or loads a heavy UI library dynamically (as `eruda-console.ts` does via `import('eruda')`), don't try to hand-simulate a *successful* load with a manually-dispatched `onload` event — happy-dom won't cooperate. Either assert on the synchronous DOM side effect only (the tag got appended with the right `src`), pre-set the global the script would have set (e.g. `window.puter = {...}` before calling the loader) to skip the loading branch entirely, or `vi.mock()` the dynamically-imported module outright.
 
 ### Examples from the Codebase
 
@@ -207,6 +210,7 @@ test('renders all settings sections', async ({ page }) => {
 - **ES modules** (`import`/`export`), not CommonJS.
 - Follow existing patterns — read the neighboring source files before writing new code.
 - Keep changes focused. Don't refactor unrelated code in the same PR.
+- **Icons: [Lucide](https://lucide.dev/), never emoji.** Any new UI element (a settings row, a badge, a button) should use a `lucide-react` icon component rather than an emoji character. This keeps the interface looking consistent and intentional rather than mixing icon systems. Markdown docs (this file, README, CLAUDE.md) can't render Lucide's React components at all, so keep those emoji-free too rather than reaching for an emoji as a substitute.
 
 ## Library Acknowledgements — Required for New Dependencies
 

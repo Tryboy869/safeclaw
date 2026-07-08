@@ -45,7 +45,9 @@ export function AcknowledgementsSection() {
           <a href="https://github.com/nicedoc/happy-dom" className="link link-primary" target="_blank" rel="noopener noreferrer">happy-dom</a>,{' '}
           <a href="https://github.com/nicedoc/fake-indexeddb" className="link link-primary" target="_blank" rel="noopener noreferrer">fake-indexeddb</a>,{' '}
           <a href="https://mozilla.github.io/pdf.js/" className="link link-primary" target="_blank" rel="noopener noreferrer">PDF.js</a> (pdfjs-dist),{' '}
-          and <a href="https://github.com/mwilliamson/mammoth.js" className="link link-primary" target="_blank" rel="noopener noreferrer">Mammoth</a>.
+          <a href="https://github.com/mwilliamson/mammoth.js" className="link link-primary" target="_blank" rel="noopener noreferrer">Mammoth</a>,{' '}
+          <a href="https://github.com/liriliri/eruda" className="link link-primary" target="_blank" rel="noopener noreferrer">Eruda</a> for the hidden mobile debug console,{' '}
+          and <a href="https://developer.puter.com/" className="link link-primary" target="_blank" rel="noopener noreferrer">Puter.js</a> for keyless access to additional models.
         </p>
       </div>
     </div>

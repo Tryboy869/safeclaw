@@ -31,6 +31,25 @@ export const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages';
 /** Anthropic API version header */
 export const ANTHROPIC_API_VERSION = '2023-06-01';
 
+/**
+ * OpenAI-compatible cloud providers (added in 2.1.0).
+ * Each entry is the base URL up to and including `/chat/completions`, plus
+ * the sibling `/models` endpoint used by `fetchAvailableModels()`.
+ * Sources verified July 2026 — see CHANGELOG.md for what changed vs. the
+ * original integration proposal (retired model IDs, a non-existent Kimi
+ * gateway, region-specific GLM endpoints, etc.).
+ */
+export const GROQ_API_BASE = 'https://api.groq.com/openai/v1';
+export const OPENROUTER_API_BASE = 'https://openrouter.ai/api/v1';
+export const XAI_API_BASE = 'https://api.x.ai/v1';
+/** Overseas/international endpoint. Use open.bigmodel.cn/api/paas/v4 for mainland China. */
+export const GLM_API_BASE = 'https://api.z.ai/api/paas/v4';
+/** Official Moonshot endpoint. There is no Youdao gateway for Kimi — verified July 2026. */
+export const KIMI_API_BASE = 'https://api.moonshot.ai/v1';
+
+/** Puter.js — keyless, 400+ models, runs on the main thread only (see puter-client.ts) */
+export const PUTER_SCRIPT_URL = 'https://js.puter.com/v2/';
+
 /** Telegram Bot API base URL */
 export const TELEGRAM_API_BASE = 'https://api.telegram.org/bot';
 
@@ -93,6 +112,11 @@ export const WEBSITE_URL = 'https://safeclaw.umeton.com';
 export const CONFIG_KEYS = {
   ANTHROPIC_API_KEY: 'anthropic_api_key',
   GEMINI_API_KEY: 'gemini_api_key',
+  GROQ_API_KEY: 'groq_api_key',
+  OPENROUTER_API_KEY: 'openrouter_api_key',
+  GROK_API_KEY: 'grok_api_key',
+  GLM_API_KEY: 'glm_api_key',
+  KIMI_API_KEY: 'kimi_api_key',
   PROVIDER: 'provider',
   WEBLLM_MODEL: 'webllm_model',
   LOCAL_PREFERENCE: 'local_preference',
@@ -105,4 +129,25 @@ export const CONFIG_KEYS = {
   PASSPHRASE_VERIFY: 'passphrase_verify',
   ASSISTANT_NAME: 'assistant_name',
   USER_PROFILE: 'user_profile',
+  /** Per-provider model chosen via "Fetch models" (falls back to static list when absent) */
+  CUSTOM_MODELS: 'custom_models',
+  /** Hidden debug console (Eruda), toggled by tapping the version number 5x — off by default */
+  DEBUG_CONSOLE_ENABLED: 'debug_console_enabled',
 } as const;
+
+/**
+ * Maps each API-key-based provider id to its CONFIG_KEYS entry — the single
+ * source of truth `orchestrator.ts` (load / save / isConfigured) and the
+ * Settings UI both read from. Added in 2.1.0 so a future provider means
+ * adding one line here instead of extending a hardcoded if/else in three
+ * places. Providers with no entry (webllm, chrome-ai, puter) need no key.
+ */
+export const PROVIDER_API_KEY_CONFIG: Record<string, string> = {
+  anthropic: CONFIG_KEYS.ANTHROPIC_API_KEY,
+  gemini: CONFIG_KEYS.GEMINI_API_KEY,
+  groq: CONFIG_KEYS.GROQ_API_KEY,
+  openrouter: CONFIG_KEYS.OPENROUTER_API_KEY,
+  grok: CONFIG_KEYS.GROK_API_KEY,
+  glm: CONFIG_KEYS.GLM_API_KEY,
+  kimi: CONFIG_KEYS.KIMI_API_KEY,
+};

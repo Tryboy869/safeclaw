@@ -13,6 +13,13 @@ import { AnthropicProvider } from './anthropic.js';
 import { GeminiProvider } from './gemini.js';
 import { WebLLMProvider } from './webllm.js';
 import { ChromeAIProvider } from './chrome-ai.js';
+import { GroqProvider } from './groq.js';
+import { OpenRouterProvider } from './openrouter.js';
+import { GrokProvider } from './grok.js';
+import { GLMProvider } from './glm.js';
+import { KimiProvider } from './kimi.js';
+import { PuterProvider } from './puter.js';
+import { puterChat } from '../puter-client.js';
 
 export class ProviderRegistry {
   private providers = new Map<ProviderId, LLMProvider>();
@@ -28,6 +35,24 @@ export class ProviderRegistry {
     if (apiKeys.gemini) {
       this.providers.set('gemini', new GeminiProvider(apiKeys.gemini));
     }
+    if (apiKeys.groq) {
+      this.providers.set('groq', new GroqProvider(apiKeys.groq));
+    }
+    if (apiKeys.openrouter) {
+      this.providers.set('openrouter', new OpenRouterProvider(apiKeys.openrouter));
+    }
+    if (apiKeys.grok) {
+      this.providers.set('grok', new GrokProvider(apiKeys.grok));
+    }
+    if (apiKeys.glm) {
+      this.providers.set('glm', new GLMProvider(apiKeys.glm));
+    }
+    if (apiKeys.kimi) {
+      this.providers.set('kimi', new KimiProvider(apiKeys.kimi));
+    }
+    // Puter needs no key. On the main thread `puterChat` can be called
+    // directly (no postMessage round-trip needed — see puter.ts / puter-client.ts).
+    this.providers.set('puter', new PuterProvider((req) => puterChat({ requestId: 'registry', ...req })));
     this.providers.set('webllm', new WebLLMProvider(onWebLLMProgress));
     this.providers.set('chrome-ai', new ChromeAIProvider());
   }
@@ -100,8 +125,9 @@ export function selectProvider(
 
   // 4. Rate limited (429) → try alternate cloud, then local
   if (context.lastErrorCode === 429) {
-    // Try the other cloud provider
-    const cloudProviders = registry.getCloudProviders();
+    // Try another cloud provider the person has actually configured with
+    // their own key. Puter is excluded here too — see step 5's comment.
+    const cloudProviders = registry.getCloudProviders().filter((p) => p.id !== 'puter');
     for (const p of cloudProviders) {
       // Skip the one that just 429'd — we'll use the user's current preference to determine which
       if (p.id !== context.userPreference) return p;
@@ -111,12 +137,19 @@ export function selectProvider(
     if (webllm) return webllm;
   }
 
-  // 5. Default: first available cloud provider (prefer Anthropic)
-  const anthropic = registry.get('anthropic');
-  if (anthropic) return anthropic;
-
-  const gemini = registry.get('gemini');
-  if (gemini) return gemini;
+  // 5. Default: first available cloud provider (prefer Anthropic, then
+  //    Gemini, then the OpenAI-compatible providers roughly in order of how
+  //    confident the July-2026 research behind this list is that each one
+  //    tolerates a direct browser call — see CHANGELOG.md). Puter is
+  //    deliberately excluded from this automatic chain: it's a third-party
+  //    relay requiring its own sign-in, so it's only ever used when the
+  //    person explicitly picks it (handled in step 1, above), never as a
+  //    silent fallback for a provider that failed.
+  const cloudFallbackOrder: ProviderId[] = ['anthropic', 'gemini', 'groq', 'openrouter', 'grok', 'glm', 'kimi'];
+  for (const id of cloudFallbackOrder) {
+    const provider = registry.get(id);
+    if (provider) return provider;
+  }
 
   // Last resort: local
   const webllm = registry.get('webllm');

@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import {
-  Palette, KeyRound, Eye, EyeOff, Bot, MessageSquare,
+  Palette, Bot, MessageSquare, KeyRound,
   Smartphone, HardDrive, Lock, Check, Cpu, Wifi, WifiOff, Download, Trash2,
 } from 'lucide-react';
 import { getConfig } from '../../db.js';
@@ -15,66 +15,17 @@ import {
   getModelCacheEstimate,
   deleteModelCaches,
 } from '../../storage.js';
-import { decryptValue } from '../../crypto.js';
 import { getOrchestrator, useOrchestratorStore } from '../../stores/orchestrator-store.js';
 import { useThemeStore, type ThemeChoice } from '../../stores/theme-store.js';
 import type { ProviderId, LocalPreference } from '../../providers/types.js';
 import { ProfileSection } from './ProfileSection.js';
 import { VersionSection } from './VersionSection.js';
 import { AcknowledgementsSection } from './AcknowledgementsSection.js';
+import { PROVIDERS, type ModelOption } from './providers-meta.js';
+import { ProviderKeyField } from './ProviderKeyField.js';
 
-// ---------------------------------------------------------------------------
-// Provider / model definitions
-// ---------------------------------------------------------------------------
-
-type ProviderInfo = {
-  id: ProviderId;
-  label: string;
-  isLocal: boolean;
-  models: { value: string; label: string }[];
-};
-
-const PROVIDERS: ProviderInfo[] = [
-  {
-    id: 'anthropic',
-    label: 'Anthropic Claude',
-    isLocal: false,
-    models: [
-      { value: 'claude-opus-4-6', label: 'Claude Opus 4.6' },
-      { value: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
-      { value: 'claude-haiku-4-5-20251001', label: 'Claude Haiku 4.5' },
-    ],
-  },
-  {
-    id: 'gemini',
-    label: 'Google Gemini',
-    isLocal: false,
-    models: [
-      { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' },
-      { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-      { value: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite' },
-    ],
-  },
-  {
-    id: 'webllm',
-    label: 'WebLLM (Local)',
-    isLocal: true,
-    models: [
-      { value: 'qwen3-0.6b', label: 'Qwen3 0.6B (400 MB)' },
-      { value: 'qwen3-1.7b', label: 'Qwen3 1.7B (1 GB)' },
-      { value: 'qwen3-4b', label: 'Qwen3 4B (2.5 GB)' },
-      { value: 'qwen3-30b', label: 'Qwen3 30B-A3B (16 GB)' },
-    ],
-  },
-  {
-    id: 'chrome-ai',
-    label: 'Chrome AI (Gemini Nano)',
-    isLocal: true,
-    models: [
-      { value: 'gemini-nano', label: 'Gemini Nano (built-in)' },
-    ],
-  },
-];
+// Provider / model definitions now live in providers-meta.ts (shared with
+// ProviderKeyField) — see that file for why this moved out of SettingsPage.
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return '0 B';
@@ -90,13 +41,10 @@ export function SettingsPage() {
   // Provider
   const [providerId, setProviderId] = useState<ProviderId>(orch.getProviderId());
 
-  // API Keys
-  const [anthropicKey, setAnthropicKey] = useState('');
-  const [anthropicKeyMasked, setAnthropicKeyMasked] = useState(true);
-  const [anthropicKeySaved, setAnthropicKeySaved] = useState(false);
-  const [geminiKey, setGeminiKey] = useState('');
-  const [geminiKeyMasked, setGeminiKeyMasked] = useState(true);
-  const [geminiKeySaved, setGeminiKeySaved] = useState(false);
+  // API Keys — now rendered generically by <ProviderKeyField> per provider
+  // (see providers-meta.ts). Tracks live-fetched model lists keyed by
+  // provider id, populated via each field's onModelsFetched callback.
+  const [fetchedModels, setFetchedModels] = useState<Record<string, ModelOption[]>>({});
 
   // Model
   const [model, setModel] = useState(orch.getModel());
@@ -133,18 +81,6 @@ export function SettingsPage() {
   // Load current values
   useEffect(() => {
     async function load() {
-      // Anthropic API key
-      const encAnthropicKey = await getConfig(CONFIG_KEYS.ANTHROPIC_API_KEY);
-      if (encAnthropicKey) {
-        try { setAnthropicKey(await decryptValue(encAnthropicKey)); } catch { /* empty */ }
-      }
-
-      // Gemini API key
-      const encGeminiKey = await getConfig(CONFIG_KEYS.GEMINI_API_KEY);
-      if (encGeminiKey) {
-        try { setGeminiKey(await decryptValue(encGeminiKey)); } catch { /* empty */ }
-      }
-
       // Telegram
       const token = await getConfig(CONFIG_KEYS.TELEGRAM_BOT_TOKEN);
       if (token) setTelegramToken(token);
@@ -181,33 +117,25 @@ export function SettingsPage() {
     load();
   }, []);
 
-  // Derived: models for current provider
+  // Derived: models for current provider (prefer a live-fetched list if one exists)
   const currentProvider = PROVIDERS.find((p) => p.id === providerId)!;
-  const availableModels = currentProvider?.models || [];
+  const availableModels = fetchedModels[providerId] ?? currentProvider?.models ?? [];
 
   // Handlers
   async function handleProviderChange(id: ProviderId) {
     setProviderId(id);
     await orch.setProviderId(id);
     // Set default model for new provider
-    const prov = PROVIDERS.find((p) => p.id === id);
-    if (prov && prov.models.length > 0) {
-      const newModel = prov.models[0].value;
+    const models = fetchedModels[id] ?? PROVIDERS.find((p) => p.id === id)?.models ?? [];
+    if (models.length > 0) {
+      const newModel = models[0].value;
       setModel(newModel);
       await orch.setModel(newModel);
     }
   }
 
-  async function handleSaveAnthropicKey() {
-    await orch.setApiKey('anthropic', anthropicKey.trim());
-    setAnthropicKeySaved(true);
-    setTimeout(() => setAnthropicKeySaved(false), 2000);
-  }
-
-  async function handleSaveGeminiKey() {
-    await orch.setApiKey('gemini', geminiKey.trim());
-    setGeminiKeySaved(true);
-    setTimeout(() => setGeminiKeySaved(false), 2000);
+  function handleModelsFetched(fetchedProviderId: string, models: ModelOption[]) {
+    setFetchedModels((prev) => ({ ...prev, [fetchedProviderId]: models }));
   }
 
   async function handleModelChange(value: string) {
@@ -308,72 +236,12 @@ export function SettingsPage() {
               <div className="divider my-1" />
               <h4 className="font-semibold text-sm flex items-center gap-2"><KeyRound className="w-4 h-4" /> API Keys</h4>
 
-              {/* Anthropic */}
-              <fieldset className="fieldset">
-                <legend className="fieldset-legend">Anthropic API Key</legend>
-                <div className="flex gap-2">
-                  <input
-                    type={anthropicKeyMasked ? 'password' : 'text'}
-                    className="input input-bordered input-sm w-full flex-1 font-mono"
-                    placeholder="sk-ant-..."
-                    value={anthropicKey}
-                    onChange={(e) => setAnthropicKey(e.target.value)}
-                  />
-                  <button
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => setAnthropicKeyMasked(!anthropicKeyMasked)}
-                  >
-                    {anthropicKeyMasked ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                  </button>
-                </div>
-                <div className="flex items-center gap-2 mt-1">
-                  <button
-                    className="btn btn-primary btn-sm"
-                    onClick={handleSaveAnthropicKey}
-                    disabled={!anthropicKey.trim()}
-                  >
-                    Save
-                  </button>
-                  {anthropicKeySaved && (
-                    <span className="text-success text-sm flex items-center gap-1"><Check className="w-4 h-4" /> Saved</span>
-                  )}
-                </div>
-              </fieldset>
-
-              {/* Gemini */}
-              <fieldset className="fieldset">
-                <legend className="fieldset-legend">Google Gemini API Key</legend>
-                <div className="flex gap-2">
-                  <input
-                    type={geminiKeyMasked ? 'password' : 'text'}
-                    className="input input-bordered input-sm w-full flex-1 font-mono"
-                    placeholder="AIza..."
-                    value={geminiKey}
-                    onChange={(e) => setGeminiKey(e.target.value)}
-                  />
-                  <button
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => setGeminiKeyMasked(!geminiKeyMasked)}
-                  >
-                    {geminiKeyMasked ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                  </button>
-                </div>
-                <div className="flex items-center gap-2 mt-1">
-                  <button
-                    className="btn btn-primary btn-sm"
-                    onClick={handleSaveGeminiKey}
-                    disabled={!geminiKey.trim()}
-                  >
-                    Save
-                  </button>
-                  {geminiKeySaved && (
-                    <span className="text-success text-sm flex items-center gap-1"><Check className="w-4 h-4" /> Saved</span>
-                  )}
-                </div>
-              </fieldset>
+              {PROVIDERS.filter((p) => p.createProvider).map((p) => (
+                <ProviderKeyField key={p.id} meta={p} onModelsFetched={handleModelsFetched} />
+              ))}
 
               <p className="text-xs opacity-50">
-                API keys are encrypted and stored locally. They never leave your browser except to call the respective APIs.
+                API keys are encrypted and stored locally. They never leave your browser except to call the respective provider's API — Puter is the one exception, since it relays through Puter's own servers (see its note above).
               </p>
 
               {/* ---- Local Models sub-section ---- */}

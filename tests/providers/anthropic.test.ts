@@ -229,4 +229,51 @@ describe('AnthropicProvider', () => {
       expect(response.usage).toBeUndefined();
     });
   });
+
+  describe('fetchAvailableModels', () => {
+    it('returns [] without calling fetch when there is no API key', async () => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      expect(await new AnthropicProvider('').fetchAvailableModels()).toEqual([]);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('calls GET /v1/models with the direct-browser-access header and parses the result', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        mockFetchResponse({ data: [{ id: 'claude-sonnet-4-6', display_name: 'Claude Sonnet 4.6' }] }),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+
+      const models = await provider.fetchAvailableModels();
+
+      const [url, opts] = fetchMock.mock.calls[0];
+      expect(url).toBe('https://api.anthropic.com/v1/models');
+      expect(opts.headers['anthropic-dangerous-direct-browser-access']).toBe('true');
+      expect(opts.headers['x-api-key']).toBe('test-api-key');
+      expect(models).toEqual([
+        { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', providerId: 'anthropic', contextWindow: provider.getContextLimit('claude-sonnet-4-6') },
+      ]);
+    });
+
+    it('falls back to the model id when display_name is missing', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockFetchResponse({ data: [{ id: 'claude-haiku-4-5' }] })));
+      const models = await provider.fetchAvailableModels();
+      expect(models[0].name).toBe('claude-haiku-4-5');
+    });
+
+    it('returns [] on a non-ok response', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockFetchResponse('nope', 403)));
+      expect(await provider.fetchAvailableModels()).toEqual([]);
+    });
+
+    it('returns [] when fetch rejects', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network error')));
+      expect(await provider.fetchAvailableModels()).toEqual([]);
+    });
+
+    it('returns [] when the response has no data array', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockFetchResponse({})));
+      expect(await provider.fetchAvailableModels()).toEqual([]);
+    });
+  });
 });

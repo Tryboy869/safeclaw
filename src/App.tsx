@@ -13,6 +13,7 @@ import { TasksPage } from './components/tasks/TasksPage.js';
 import { SettingsPage } from './components/settings/SettingsPage.js';
 import { UseCasesPage } from './components/use-cases/UseCasesPage.js';
 import { SkillHubPage } from './components/skill-hub/SkillHubPage.js';
+import { initDebugConsoleIfEnabled } from './debug/eruda-console.js';
 
 export function App() {
   const orchRef = useRef<Orchestrator | null>(null);
@@ -29,6 +30,7 @@ export function App() {
         orchRef.current = orch;
         await orch.init();
         await initOrchestratorStore(orch);
+        void initDebugConsoleIfEnabled(); // fire-and-forget — never block app boot on the debug console
         if (!cancelled) setLoading(false);
       } catch (err) {
         if (!cancelled) {

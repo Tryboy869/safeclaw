@@ -2,7 +2,7 @@
 // SafeClaw — Google Gemini API provider
 // ---------------------------------------------------------------------------
 
-import type { LLMProvider, ChatRequest, ChatResponse, ChatContentBlock, TokenUsageInfo } from './types.js';
+import type { LLMProvider, ChatRequest, ChatResponse, ChatContentBlock, TokenUsageInfo, ModelInfo } from './types.js';
 import type { ConversationMessage, ContentBlock, ToolDefinition } from '../types.js';
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
@@ -66,6 +66,28 @@ export class GeminiProvider implements LLMProvider {
 
     const result = await res.json();
     return parseGeminiResponse(result, request.model);
+  }
+
+  /** Fetches the live model list via GET /v1beta/models — added alongside
+   *  the 2.1.0 providers for consistency across every cloud provider. */
+  async fetchAvailableModels(): Promise<ModelInfo[]> {
+    if (!this.apiKey) return [];
+    try {
+      const res = await fetch(`${GEMINI_API_BASE}/models?key=${this.apiKey}`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      const list: any[] = Array.isArray(data.models) ? data.models : [];
+      return list
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods.includes('generateContent') : true)
+        .map((m) => ({
+          id: String(m.name || '').replace(/^models\//, ''),
+          name: m.displayName || String(m.name || '').replace(/^models\//, ''),
+          providerId: this.id,
+          contextWindow: m.inputTokenLimit ?? this.getContextLimit(String(m.name || '')),
+        }));
+    } catch {
+      return [];
+    }
   }
 }
 

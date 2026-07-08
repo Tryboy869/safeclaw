@@ -2,8 +2,10 @@
 // SafeClaw — Anthropic Claude provider
 // ---------------------------------------------------------------------------
 
-import type { LLMProvider, ChatRequest, ChatResponse, ChatContentBlock, TokenUsageInfo } from './types.js';
+import type { LLMProvider, ChatRequest, ChatResponse, ChatContentBlock, TokenUsageInfo, ModelInfo } from './types.js';
 import { ANTHROPIC_API_URL, ANTHROPIC_API_VERSION } from '../config.js';
+
+const ANTHROPIC_MODELS_URL = 'https://api.anthropic.com/v1/models';
 
 const CONTEXT_LIMITS: Record<string, number> = {
   'claude-opus-4-6': 1_000_000,
@@ -91,5 +93,32 @@ export class AnthropicProvider implements LLMProvider {
       usage,
       model: result.model || request.model,
     };
+  }
+
+  /** Fetches the live model list via Anthropic's GET /v1/models — added
+   *  alongside the 2.1.0 providers so every cloud provider in Settings can
+   *  offer a "Fetch models" refresh, not just the five new ones. */
+  async fetchAvailableModels(): Promise<ModelInfo[]> {
+    if (!this.apiKey) return [];
+    try {
+      const res = await fetch(ANTHROPIC_MODELS_URL, {
+        headers: {
+          'x-api-key': this.apiKey,
+          'anthropic-version': ANTHROPIC_API_VERSION,
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
+      });
+      if (!res.ok) return [];
+      const data = await res.json();
+      const list: any[] = Array.isArray(data.data) ? data.data : [];
+      return list.map((m) => ({
+        id: m.id,
+        name: m.display_name || m.id,
+        providerId: this.id,
+        contextWindow: this.getContextLimit(m.id),
+      }));
+    } catch {
+      return [];
+    }
   }
 }

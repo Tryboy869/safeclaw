@@ -75,7 +75,44 @@ export type WorkerInbound =
   | { type: 'invoke'; payload: InvokePayload }
   | { type: 'cancel'; payload: { groupId: string } }
   | { type: 'compact'; payload: CompactPayload }
-  | { type: 'preload'; payload: { providerConfig: WorkerProviderConfig } };
+  | { type: 'preload'; payload: { providerConfig: WorkerProviderConfig } }
+  | { type: 'puter-chat-response'; payload: PuterChatResponsePayload };
+
+/**
+ * Puter.js (puter.ai.chat) can only run on the main thread — it injects an
+ * auth iframe/popup and relies on `window`, neither of which exist inside
+ * the Agent Worker. When the active provider is 'puter', the worker's
+ * PuterBridgeProvider posts a `puter-chat-request` and awaits the matching
+ * `puter-chat-response` (correlated by `requestId`) instead of calling
+ * `fetch()` directly like every other cloud provider.
+ */
+export interface PuterChatRequestPayload {
+  requestId: string;
+  model: string;
+  maxTokens: number;
+  system: string;
+  messages: ConversationMessage[];
+  tools?: ToolDefinition[];
+}
+
+export interface PuterChatResponsePayload {
+  requestId: string;
+  result?: {
+    content: PuterContentBlockPayload[];
+    stopReason: 'end_turn' | 'tool_use';
+    usage?: { inputTokens: number; outputTokens: number };
+    model: string;
+  };
+  error?: string;
+}
+
+/** Structurally identical to `ChatContentBlock` in providers/types.ts — duplicated
+ *  here (rather than imported) to avoid a circular import, since providers/types.ts
+ *  already imports from this file. */
+export type PuterContentBlockPayload =
+  | { type: 'text'; text: string }
+  | { type: 'tool_use'; id: string; name: string; input: Record<string, unknown> }
+  | { type: 'tool_result'; tool_use_id: string; content: string };
 
 export interface CompactPayload {
   groupId: string;
@@ -111,7 +148,8 @@ export type WorkerOutbound =
   | { type: 'token-usage'; payload: TokenUsage }
   | { type: 'task-created'; payload: { task: Task } }
   | { type: 'webllm-progress'; payload: { model: string; progress: number; status: string } }
-  | { type: 'streaming-chunk'; payload: { groupId: string; text: string } };
+  | { type: 'streaming-chunk'; payload: { groupId: string; text: string } }
+  | { type: 'puter-chat-request'; payload: PuterChatRequestPayload };
 
 /** Token usage info from the API */
 export interface TokenUsage {

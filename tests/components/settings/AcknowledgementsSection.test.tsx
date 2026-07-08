@@ -81,6 +81,8 @@ describe('AcknowledgementsSection', () => {
       ['fake-indexeddb', 'https://github.com/nicedoc/fake-indexeddb'],
       ['PDF.js', 'https://mozilla.github.io/pdf.js/'],
       ['Mammoth', 'https://github.com/mwilliamson/mammoth.js'],
+      ['Eruda', 'https://github.com/liriliri/eruda'],
+      ['Puter.js', 'https://developer.puter.com/'],
     ];
     for (const [name, href] of packages) {
       const link = screen.getByRole('link', { name });
